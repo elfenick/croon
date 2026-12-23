@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Pruebas de la interfaz</title></head>
+<body style="margin:0"><pre id="resultado"></pre>
+<iframe id="m" src="ui/index.html" style="border:0;width:1440px;height:900px"></iframe>
+<script>
+addEventListener('message', e => {
+  const m = document.getElementById('m');
+  if (e.source !== m.contentWindow) return;
+  if (e.data.tam) { m.style.width = e.data.tam[0] + 'px'; m.style.height = e.data.tam[1] + 'px'; }
+  if (e.data.fin) document.getElementById('resultado').textContent = e.data.fin;
+});
+</script></body></html>

@@ -1,0 +1,40 @@
+/* Lo que Croon ya enseña por su cuenta no se repite en la página: se ocultan sus barras y se colocan
+   sus menús. El puente lo aplica solo sin anuncios, y lo quita en cuanto algo no cuadra.
+   Los colores están en colores.css. Sin direcciones ni archivos externos. */
+html { --croon-menu: attr(croon-menu type(<length>), 24px); }
+html {
+  --ytmusic-nav-bar-height: 16px !important;
+  --ytmusic-player-bar-height: 0px !important;
+  --ytmusic-base-page-padding-bottom: 40px;
+}
+html { overflow-x: hidden; }
+
+/* La barra de arriba y el reproductor ya están en Croon. Se quedan en su sitio, sin verse,
+   porque los menús de la cuenta y de la canción se abren junto a sus botones. */
+ytmusic-nav-bar, ytmusic-player-bar { opacity: 0 !important; pointer-events: none !important; }
+ytmusic-player-bar { transform: none !important; overflow: hidden; }
+#nav-bar-background.ytmusic-app-layout, #nav-bar-divider.ytmusic-app-layout,
+#player-bar-background.ytmusic-app-layout { display: none !important; }
+
+/* Menús. Los botones que los abren van bajo los de Croon; --croon-menu lo pone el puente. */
+ytmusic-player-bar ytmusic-menu-renderer { position: fixed !important; left: calc(var(--croon-menu) - 18px) !important; bottom: -36px !important; }
+ytmusic-nav-bar ytmusic-settings-button { position: fixed !important; right: 24px !important; top: 0 !important; }
+
+/* Preferir la canción: si solo existe el vídeo, se ve su portada. Nunca durante un anuncio. */
+html[croon-cancion] ytmusic-player[video-mode]:has(#movie_player:not(.ad-showing):not(.ad-interrupting)) #song-video { opacity: 0 !important; }
+html[croon-cancion] ytmusic-player[video-mode]:has(#movie_player:not(.ad-showing):not(.ad-interrupting)) #song-image {
+  display: block !important; position: absolute !important; inset: 0 !important; padding: 0 !important; width: 100% !important; height: 100% !important; }
+html[croon-cancion] ytmusic-player[video-mode] #song-image :is(yt-img-shadow, img) { width: 100% !important; height: 100% !important; object-fit: contain !important;
+  position: static !important; transform: none !important; margin: 0 !important; }
+
+/* Progreso de cada descarga, en su fila de la lista */
+ytmusic-responsive-list-item-renderer[croon-descarga] { position: relative; --croon-descarga: attr(croon-avance type(<percentage>), 0%); }
+ytmusic-responsive-list-item-renderer[croon-descarga]:not([croon-descarga=done])::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; pointer-events: none;
+  background: linear-gradient(to right, var(--c-estudio) var(--croon-descarga, 0%), var(--c-relieve) var(--croon-descarga, 0%)); }
+ytmusic-responsive-list-item-renderer[croon-descarga=failed]::after { background: var(--c-vivo) !important; }
+
+ytmusic-menu-popup-renderer, ytmusic-menu-popup-renderer #items, ytmusic-popup-container tp-yt-iron-dropdown { overflow-x: hidden !important; }
+
+
+ytmusic-header-renderer.ytmusic-search-page { height: 64px !important; }

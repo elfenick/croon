@@ -1,0 +1,96 @@
+/* Colores y letra de Croon para la página oficial. También están durante un anuncio, así que aquí
+   no se oculta, mueve ni tapa nada: solo fondos, textos y tipografía (lo vigila una prueba en web.rs).
+   Sin direcciones ni archivos externos. */
+html {
+  /* El tema de siempre, por si no llega otro. Los demás los pone croon-core/src/theme.rs detrás de esta hoja. */
+  --c-fondo: #12503f; --c-hondo: #082d23; --c-relieve: #1d6852; --c-texto: #fdeef1; --c-suave: #c1dacf; --c-barra: #5aa38b;
+  /* La página da por hecho un fondo oscuro. Los demás temas cambian su blanco y su negro; los claros, también su texto
+     secundario y los velos que pone entre una foto y lo que se escribe encima. Estos son los valores de la propia página. */
+  --c-blanco: #fff; --c-negro: #030303; --c-segundo: rgba(255, 255, 255, .7); --c-seguir: #ff5577; --c-enlace: #8ec7ff;
+  --c-velo: #000; --c-velo-tarjeta: 3%; --c-velo-foto: 40%; --c-velo-leer: 60%; --c-velo-arriba: 55%;
+  --ytmusic-color-white1: var(--c-blanco); --ytmusic-color-black4: var(--c-negro);
+  --ytmusic-color-white1-alpha10: color-mix(in srgb, var(--c-blanco) 10%, transparent);
+  --ytmusic-color-white1-alpha15: color-mix(in srgb, var(--c-blanco) 15%, transparent);
+  --ytmusic-color-white1-alpha20: color-mix(in srgb, var(--c-blanco) 20%, transparent);
+  --ytmusic-color-white1-alpha25: color-mix(in srgb, var(--c-blanco) 25%, transparent);
+  --ytmusic-color-white1-alpha30: color-mix(in srgb, var(--c-blanco) 30%, transparent);
+  --ytmusic-color-white1-alpha50: color-mix(in srgb, var(--c-blanco) 50%, transparent);
+  --ytmusic-color-white1-alpha70: color-mix(in srgb, var(--c-blanco) 70%, transparent);
+  --ytmusic-color-white1-alpha95: color-mix(in srgb, var(--c-blanco) 95%, transparent);
+  --ytmusic-overlay-text-secondary: var(--c-segundo);
+  /* Sobre una carátula, siempre en blanco. */
+  --ytmusic-static-brand-white: #fff; --ytmusic-overlay-text-primary: #fff;
+  --ytmusic-background: var(--c-fondo);
+  --ytmusic-brand-background-solid: var(--c-hondo);
+  --ytmusic-general-background-a: var(--c-hondo);
+  --ytmusic-general-background-c: var(--c-fondo);
+  --ytmusic-player-page-background: var(--c-fondo);
+  --ytmusic-search-background: var(--c-fondo);
+  --ytmusic-detail-header: var(--c-fondo);
+  --ytmusic-tabs-stuck-background: var(--c-fondo);
+  --ytmusic-nav-bar: var(--c-fondo);
+  --ytmusic-player-bar-background: var(--c-hondo);
+  --ytmusic-dialog-background-color: var(--c-hondo);
+  --ytmusic-dropdown-background: var(--c-hondo);
+  --ytmusic-menu-popup-background: var(--c-hondo);
+  --ytmusic-setting-single-option-menu-dropdown-background: var(--c-hondo);
+  --ytmusic-multiselect-form-footer-background: var(--c-hondo);
+  --ytmusic-footer-background: var(--c-hondo);
+  --ytmusic-text-primary: var(--c-texto);
+  --ytmusic-text-secondary: var(--c-suave);
+  --ytmusic-guide-divider: transparent;
+  --ytmusic-guide-hover: var(--c-relieve);
+  --ytmusic-standard-text-font-family: "Mona Sans Croon", "Segoe UI", sans-serif;
+  --ytmusic-display-text-font-family: "Mona Sans Croon", "Segoe UI", sans-serif;
+}
+html, body { background: var(--c-fondo) !important; }
+* { scrollbar-color: var(--c-barra) transparent; scrollbar-width: thin; }
+ytmusic-carousel *, ytmusic-chip-cloud-renderer, ytmusic-chip-cloud-renderer *, .tabs-content.tp-yt-paper-tabs { scrollbar-width: none; }
+
+#player-bar-background.ytmusic-app-layout, ytmusic-player-bar { background: var(--c-hondo) !important; }
+#nav-bar-background.ytmusic-app-layout { background: var(--c-fondo) !important; }
+ytmusic-multi-page-menu-renderer { background: var(--c-hondo) !important; }
+
+/* Lateral: secciones y listas */
+#guide-wrapper.ytmusic-app, #mini-guide-background.ytmusic-app-layout, ytmusic-guide-renderer {
+  background: var(--c-hondo) !important; border: 0 !important; }
+#mini-guide.ytmusic-app { background: var(--c-hondo) !important; }
+
+/* Centro */
+.background-gradient.ytmusic-browse-response { background-image: none !important; }
+ytmusic-browse-response[has-background]:not([disable-gradient]) .background-gradient.ytmusic-browse-response {
+  background-image: linear-gradient(to bottom, color-mix(in srgb, var(--c-fondo) var(--c-velo-arriba), transparent), var(--c-fondo) 420px) !important; background-size: auto !important; }
+ytmusic-player-page, ytmusic-player-page .content.ytmusic-player-page { background: var(--c-fondo) !important; }
+ytmusic-player, #error-wrapper.ytmusic-player { background: var(--c-hondo) !important; }
+
+/* Velos entre las fotos y su texto */
+.immersive-background.ytmusic-card-shelf-renderer::before {
+  background-image: linear-gradient(color-mix(in srgb, var(--c-velo) var(--c-velo-tarjeta), transparent), var(--c-velo) 86.67%) !important; }
+.image.ytmusic-immersive-header-renderer ~ .content-container-wrapper.ytmusic-immersive-header-renderer,
+ytmusic-visual-header-renderer[has-banner-image] .gradient-container.ytmusic-visual-header-renderer {
+  background-color: color-mix(in srgb, var(--c-velo) var(--c-velo-foto), transparent); }
+ytmusic-immersive-header-renderer[is-description-expanded] .image.ytmusic-immersive-header-renderer ~ .content-container-wrapper.ytmusic-immersive-header-renderer {
+  background-color: color-mix(in srgb, var(--c-velo) var(--c-velo-leer), transparent); }
+
+/* Lo que la página pinta de blanco sin pasar por sus variables. Los botones del reproductor, que son los
+   de un anuncio, no se tocan. */
+:is(.ytSpecButtonShapeNextMono, .ytSpecButtonShapeNextOverlay):is(.ytSpecButtonShapeNextOutline, .ytSpecButtonShapeNextText, .ytSpecButtonShapeNextTonal):not(ytmusic-player *) { color: var(--c-blanco); }
+:is(.ytSpecButtonShapeNextMono, .ytSpecButtonShapeNextOverlay).ytSpecButtonShapeNextOutline:not(ytmusic-player *) { border-color: color-mix(in srgb, var(--c-blanco) 25%, transparent); }
+:is(.ytSpecButtonShapeNextMono, .ytSpecButtonShapeNextOverlay).ytSpecButtonShapeNextTonal:not(ytmusic-player *) { background-color: color-mix(in srgb, var(--c-blanco) 10%, transparent); }
+:is(.ytSpecButtonShapeNextMono, .ytSpecButtonShapeNextOverlay).ytSpecButtonShapeNextFilled:not(ytmusic-player *) { background-color: var(--c-blanco); color: var(--c-negro); }
+ytmusic-subscribe-button-renderer .ytSpecButtonShapeNextOutline { color: var(--c-seguir) !important; border-color: var(--c-seguir) !important; }
+ytmusic-chip-cloud-chip-renderer:not([is-selected]) a.ytmusic-chip-cloud-chip-renderer,
+ytmusic-guide-entry-renderer[active] tp-yt-paper-item.ytmusic-guide-entry-renderer,
+.action-buttons.ytmusic-responsive-header-renderer > ytmusic-menu-renderer,
+.action-buttons.ytmusic-responsive-header-renderer > ytmusic-toggle-button-renderer { background-color: color-mix(in srgb, var(--c-blanco) 10%, transparent) !important; }
+ytmusic-chip-cloud-chip-renderer[is-selected] a.ytmusic-chip-cloud-chip-renderer { background-color: var(--c-blanco) !important; color: var(--c-negro) !important; }
+yt-icon-button.ytmusic-carousel-shelf-renderer { border-color: color-mix(in srgb, var(--c-blanco) 20%, transparent) !important; }
+.index.ytmusic-responsive-list-item-renderer, .descriptive-text.ytmusic-guide-signin-promo-renderer { color: var(--c-suave) !important; }
+yt-checkbox-renderer yt-icon { color: var(--c-suave) !important; }
+ytmusic-description-shelf-renderer a, .description.ytmusic-immersive-header-renderer a { color: var(--c-enlace) !important; }
+
+/* Letra de Croon */
+body, ytmusic-app, ytmusic-popup-container, yt-formatted-string, button:not(#movie_player *), input { font-family: "Mona Sans Croon", "Segoe UI", sans-serif !important; }
+ytmusic-carousel-shelf-basic-header-renderer .title, ytmusic-shelf-renderer h2 .title,
+ytmusic-responsive-header-renderer h1, ytmusic-immersive-header-renderer .title, ytmusic-visual-header-renderer .title {
+  font-weight: 800 !important; font-stretch: 78%; }

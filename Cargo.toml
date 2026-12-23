@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["crates/croon-core", "crates/croon-app", "crates/croon-icono"]
+default-members = ["crates/croon-app"]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2021"
+publish = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "unwind"
