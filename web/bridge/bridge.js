@@ -468,6 +468,19 @@
     envia(m);
   }
 
+  // El «Ver» del aviso de una descarga cambia toda la página para enseñar su lista: se abre la de Croon, que
+  // no la mueve de donde está. Se reconoce por su destino, no por el texto. Si algo no cuadra, sigue como siempre.
+  intenta(function () {
+    window.addEventListener('click', function (e) {
+      var b = intenta(function () { return e.target.closest('yt-notification-action-renderer yt-button-renderer'); }, null);
+      var a = intenta(function () { return b.data.navigationEndpoint.browseEndpoint.browseId; }, null);
+      if (a !== 'FEmusic_offline' && a !== 'FEdownloads') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      llama(b.closest('tp-yt-paper-toast'), 'close');
+      envia({ type: 'showDownloads' });
+    }, true);
+  });
+
   /* ---------- cola ---------- */
 
   var colaVista = null, firmaCola = '';

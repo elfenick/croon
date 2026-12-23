@@ -285,7 +285,8 @@
     igual(b.textContent, 'Descargas 45 %'); cierto(b.classList.contains('baja')); cierto(/1 de 3 canciones descargadas/.test($('#pantalla').textContent));
     igual($$('.descargas li').map(l => l.querySelector('.como').textContent), ['Descargando, 38 %', 'En espera']); igual($('.descargas strong').textContent, '<b>Uno</b>');
     d({ done: 3, progress: 1, items: [] }); igual(b.textContent, 'Descargas'); cierto(!b.classList.contains('baja'));
-    limpia(); $('#ver-descargas').click(); igual(ordenes().filter(o => o.cmd === 'open').map(o => o.path), ['/library/downloads']); d({ total: 0, done: 0, items: [] }); ir('oficial');
+    limpia(); ir('oficial'); da({ type: 'showDownloads' }); igual($('[aria-current=page]').dataset.ir, 'descargas', 'desde el aviso de la página'); igual(ordenes().filter(o => o.cmd === 'open'), [], 'la página no se mueve');
+    $('#ver-descargas').click(); igual(ordenes().filter(o => o.cmd === 'open').map(o => o.path), ['/library/downloads']); d({ total: 0, done: 0, items: [] }); ir('oficial');
   });
 
   prueba('al recargar la página se olvida la canción y se le deja sitio', () => {

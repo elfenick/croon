@@ -55,10 +55,11 @@
     const lugar = Object.assign({ origin: 'https://music.youtube.com', pathname: '/watch', search: '?v=abcdefghijk', href: 'https://music.youtube.com/watch?v=abcdefghijk',
       assign: r => asignado.push(r) }, op.lugar);
     const w = { ipc: { postMessage: s => mensajes.push(JSON.parse(s)) }, ytcfg: { get: k => ({ LOGGED_IN: op.sesion, IS_SUBSCRIBER: op.paga, DATASYNC_ID: op.cuenta, DELEGATED_SESSION_ID: 'SECRETO' })[k] } };
+    const oyentes = {}; w.addEventListener = (n, f) => { oyentes[n] = f; };
     w.self = w; w.top = op.enMarco ? {} : w;
     const html = escena.innerHTML;
     window.cargaPuente(w, lugar, { addEventListener() {} });
-    return { p, w, mp, v, llamadas, mensajes, navegado, asignado, lugar, html, orden: (cmd, x) => w.__croon.cmd(Object.assign({ cmd }, x)),
+    return { p, w, oyentes, mp, v, llamadas, mensajes, navegado, asignado, lugar, html, orden: (cmd, x) => w.__croon.cmd(Object.assign({ cmd }, x)),
       estado: () => mensajes.filter(m => m.type === 'state').pop(), puentes: () => mensajes.filter(m => m.type === 'bridge').map(m => [m.ok, m.reason]) };
   }
 
@@ -325,6 +326,17 @@
     await espera(6000); const m = llegan().pop();
     igual([m.total, m.done, m.failed, m.progress], [3, 1, 0, 0.467]); igual(m.items.map(i => [i.id, i.state, i.progress]), [[A, 'active', 0.4], [C, 'waiting', 0], [B, 'done', 1]]); igual([m.items[0].title, m.items[0].artist], ['Uno', 'Ana']);
     const n = llegan().length; await espera(1500); igual(llegan().length, n, 'sin cambios no repite');
+  });
+
+  prueba('«Ver» en el aviso de una descarga abre la lista de Croon, y los demás avisos siguen igual', async () => {
+    const e = monta(); escena.insertAdjacentHTML('beforeend', '<yt-notification-action-renderer><tp-yt-paper-toast><yt-button-renderer><button><span>View</span></button></yt-button-renderer></tp-yt-paper-toast></yt-notification-action-renderer><yt-button-renderer id="suelto"><button></button></yt-button-renderer>');
+    const b = escena.querySelector('yt-notification-action-renderer yt-button-renderer'), suelto = escena.querySelector('#suelto'); let cerrados = 0;
+    escena.querySelector('tp-yt-paper-toast').close = () => { cerrados++; };
+    const a = id => ({ navigationEndpoint: { browseEndpoint: { browseId: id } } }), pide = () => e.mensajes.filter(m => m.type === 'showDownloads').length;
+    const clic = target => { let frenado = 0; e.oyentes.click({ target, preventDefault() { frenado++; }, stopImmediatePropagation() { frenado++; } }); return frenado; };
+    b.data = a('FEmusic_offline'); igual([clic(b.querySelector('span')), pide(), cerrados], [2, 1, 1]);
+    b.data = a('FEmusic_home'); igual([clic(b.querySelector('span')), pide()], [0, 1], 'otro destino'); b.data = null; igual([clic(b), pide()], [0, 1], 'sin datos');
+    suelto.data = a('FEmusic_offline'); igual([clic(suelto.firstChild), pide(), clic(document), cerrados], [0, 1, 0, 1], 'fuera de un aviso');
   });
 
   prueba('cuenta la cola y salta en ella, nunca durante un anuncio', async () => {

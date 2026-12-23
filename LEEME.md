@@ -119,6 +119,7 @@ Si enciendes **Al cerrar, seguir junto al reloj** en **Ajustes**, al cerrar la v
 
 Las descargas las hace YouTube Music y necesitan Premium. Abre el menú de una canción, un álbum o una playlist y elige **Descargar**.
 
+- Cuando YouTube Music avisa que algo se descargó, **Ver** abre la lista de **Descargas** de Croon sin mover la página de donde estabas.
 - En las listas, cada canción que se está descargando lleva una barra con su avance.
 - Cuando hay descargas, arriba aparece **Descargas**. Muestra el porcentaje total y, al presionarlo, el estado de cada canción: descargando, en espera, en pausa, descargada o fallida.
 

@@ -157,6 +157,8 @@ pub enum BridgeMessage {
     Queue(Queue),
     /// Ctrl+K con el foco en la página.
     Search,
+    /// «Ver» en el aviso de la página de que algo se descargó.
+    ShowDownloads,
     Bridge {
         ok: bool,
         reason: String,
@@ -302,6 +304,7 @@ impl BridgeMessage {
             "state" => PlayerState::from_map(&map).map(|s| Self::State(Box::new(s))),
             "hello" => Some(Self::Hello),
             "search" => Some(Self::Search),
+            "showDownloads" => Some(Self::ShowDownloads),
             "downloads" => Some(Self::Downloads(Downloads::from_map(&map))),
             "queue" => Some(Self::Queue(Queue::from_map(&map))),
             "bridge" => Some(Self::Bridge {
@@ -473,6 +476,10 @@ pub mod to_ui {
         json!({"type": "search"})
     }
 
+    pub fn show_downloads() -> Value {
+        json!({"type": "showDownloads"})
+    }
+
     pub fn downloads(downloads: &Downloads) -> Value {
         let mut value = json!(downloads);
         value["type"] = json!("downloads");
@@ -542,6 +549,11 @@ mod tests {
             .collect();
         assert_eq!(seen, [("a", 0.4), ("c", 0.0)]);
         assert_eq!(to_ui::downloads(&d)["type"], "downloads");
+        assert_eq!(
+            BridgeMessage::parse(r#"{"type":"showDownloads"}"#),
+            Some(BridgeMessage::ShowDownloads)
+        );
+        assert_eq!(to_ui::show_downloads(), json!({"type":"showDownloads"}));
     }
 
     #[test]

@@ -95,6 +95,7 @@ Rust solo acepta mensajes cuyo origen sea https://music.youtube.com.
 {type:"downloads", total, done, failed, progress, items:[{id, title, artist, state, progress}]}
 {type:"queue", current, items:[{index, id, title, artist, length, artUrl}]}
 {type:"search"}                             Ctrl+K con el foco en la página
+{type:"showDownloads"}                      «Ver» en el aviso de una descarga: abre la lista de Croon
 ~~~
 
 queue se lee del almacén de la página y solo se envía si cambia. index es el sitio en la cola entera; items lleva 200 como mucho, desde 50 antes de la actual.
@@ -163,7 +164,7 @@ Rust ignora visible:false si el plan no es "premium" y aplica el tamaño mínimo
 {type:"plan", plan:"premium"|"free"|"unknown"|"signedOut"}
 {type:"bridge", ok, reason, away}           reason: un código; away: la página está fuera de YouTube Music
 {type:"lyrics", videoId, kind:"synced"|"plain"|"none"|"error", lines:[[segundos,"texto"]], text}
-{type:"downloads", ...}   {type:"search"}    los del puente
+{type:"downloads", ...}   {type:"search"}   {type:"showDownloads"}    los del puente
 {type:"mini", on, queue, up}                el modo en que está la ventana; queue: cola desplegada; up: hacia arriba
 {type:"queue", ...}                         la del puente
 {type:"loading"}                            la página se carga de nuevo: se olvida el último estado

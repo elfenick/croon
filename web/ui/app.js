@@ -160,6 +160,7 @@
       montaCola();
     },
     search() { if (mini) alternaMini(); $('q').focus(); $('q').select(); },
+    showDownloads() { if (mini) alternaMini(); ve('descargas'); const b = $('ver-descargas'); if (b) b.focus({ preventScroll: true }); },
     downloads(m) {
       if (!Array.isArray(m.items)) return;
       bajadas = { total: num(m.total, 0, 1e6) || 0, done: num(m.done, 0, 1e6) || 0, failed: num(m.failed, 0, 1e6) || 0, progress: num(m.progress, 0, 1) || 0,

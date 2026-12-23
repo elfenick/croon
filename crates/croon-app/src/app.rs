@@ -347,6 +347,11 @@ impl App {
                 self.tell(&to_ui::search());
                 return;
             }
+            Some(BridgeMessage::ShowDownloads) => {
+                let _ = self.views.ui.focus();
+                self.tell(&to_ui::show_downloads());
+                return;
+            }
             Some(BridgeMessage::Hello) => {
                 // El puente lo quita por su cuenta si hay un anuncio.
                 self.color();
