@@ -42,8 +42,10 @@ const UI_ORIGIN: &str = "https://croon.localhost";
 /// AudioServiceOutOfProcess sacaría el sonido de un proceso nieto de Croon. Windows solo busca
 /// en los hijos directos cuando se le pide el sonido de un programa, y OBS grabaría silencio.
 /// Las dos vistas comparten entorno, así que comparten también estos argumentos.
+/// Con la página oculta, el motor frena sus temporizadores a uno por segundo, y al cambiar de canción
+/// la página espera varios: disable-background-timer-throttling lo quita. Oculta sigue sin dibujarse.
 const BROWSER_ARGS: &str =
-    "--disable-features=msWebOOUI,msPdfOOUI,HardwareMediaKeyHandling,AudioServiceOutOfProcess --autoplay-policy=no-user-gesture-required";
+    "--disable-features=msWebOOUI,msPdfOOUI,HardwareMediaKeyHandling,AudioServiceOutOfProcess --autoplay-policy=no-user-gesture-required --disable-background-timer-throttling";
 
 const POLICY: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; \
     font-src 'self'; img-src 'self' data: https://*.googleusercontent.com https://*.ytimg.com \

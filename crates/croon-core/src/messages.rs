@@ -45,9 +45,44 @@ pub struct PlayerState {
     pub account: String,
     pub is_video: Option<bool>,
     pub path: String,
+    /// La descarga de esta canción. None: no se sabe, o la cuenta no puede descargar.
+    pub download: Option<SongDownload>,
     /// La lista desde la que suena. Solo sirve para retomarla.
     #[serde(skip)]
     pub list: String,
+}
+
+/// Cómo está la descarga de la canción que suena.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SongDownload {
+    /// "none", "unavailable", "waiting", "active", "paused", "failed" o "done".
+    pub state: String,
+    pub progress: f64,
+    /// Vino con una lista o un álbum: no se puede quitar sola.
+    pub in_list: bool,
+}
+
+impl SongDownload {
+    fn from_value(value: &Value) -> Option<Self> {
+        let map = value.as_object()?;
+        let state = text(map, "state");
+        [
+            "none",
+            "unavailable",
+            "waiting",
+            "active",
+            "paused",
+            "failed",
+            "done",
+        ]
+        .contains(&state.as_str())
+        .then(|| Self {
+            state,
+            progress: number(map, "progress").unwrap_or(0.0).clamp(0.0, 1.0),
+            in_list: boolean(map, "inList").unwrap_or(false),
+        })
+    }
 }
 
 /// Una canción que la página descarga o ha descargado.
@@ -188,6 +223,11 @@ pub enum Command {
     Seek(f64),
     Volume(f64),
     Mute(bool),
+    /// Descargar la canción que suena, o quitarla de las descargas. `id` confirma que sigue siendo ella.
+    Download {
+        on: bool,
+        id: String,
+    },
     /// La del temporizador: la página no la hace si justo entonces hay un anuncio.
     SleepPause,
     Open(String),
@@ -291,6 +331,7 @@ impl PlayerState {
             subscriber: boolean(map, "subscriber"),
             account: text(map, "account"),
             is_video: boolean(map, "isVideo"),
+            download: map.get("download").and_then(SongDownload::from_value),
             path: text(map, "path"),
             list: text(map, "list"),
         })
@@ -337,6 +378,10 @@ impl Command {
             "seek" => Self::Seek(number(map, "position")?.max(0.0)),
             "volume" => Self::Volume(number(map, "value")?.clamp(0.0, 100.0)),
             "mute" => Self::Mute(boolean(map, "on")?),
+            "download" => Self::Download {
+                on: boolean(map, "on")?,
+                id: Some(text(map, "id")).filter(|id| !id.is_empty())?,
+            },
             "open" => Self::Open(valid_path(map.get("path")?.as_str()?)?.to_owned()),
             "jump" => Self::Jump {
                 index: map.get("index")?.as_u64()?,
@@ -352,6 +397,7 @@ impl Command {
             Self::Toggle => json!({"cmd": "toggle"}),
             Self::SleepPause => json!({"cmd": "pause", "unlessAd": true}),
             Self::Mute(on) => json!({"cmd": "mute", "on": on}),
+            Self::Download { on, id } => json!({"cmd": "download", "on": on, "id": id}),
             Self::Play => json!({"cmd": "play"}),
             Self::Pause => json!({"cmd": "pause"}),
             Self::Next => json!({"cmd": "next"}),
@@ -554,6 +600,37 @@ mod tests {
             Some(BridgeMessage::ShowDownloads)
         );
         assert_eq!(to_ui::show_downloads(), json!({"type":"showDownloads"}));
+    }
+
+    #[test]
+    fn the_song_download_is_cleaned_and_asked_with_an_identifier() {
+        let state = |download: Value| {
+            let raw = json!({"type":"state","ad":false,"download":download}).to_string();
+            match BridgeMessage::parse(&raw) {
+                Some(BridgeMessage::State(s)) => s.download,
+                other => panic!("{other:?}"),
+            }
+        };
+        let song = state(json!({"state":"active","progress":3,"inList":true})).unwrap();
+        assert_eq!(
+            json!(song),
+            json!({"state":"active","progress":1.0,"inList":true})
+        );
+        for bad in [json!(null), json!("done"), json!({"state":"raro"})] {
+            assert_eq!(state(bad), None);
+        }
+        let raw = r#"{"type":"cmd","cmd":"download","on":true,"id":"abc"}"#;
+        let Some(UiMessage::Cmd(command)) = UiMessage::parse(raw) else {
+            panic!("no es una orden")
+        };
+        assert_eq!(
+            command.to_json(),
+            json!({"cmd":"download","on":true,"id":"abc"})
+        );
+        for bad in [r#""on":true"#, r#""id":"abc""#, r#""on":true,"id":"""#] {
+            let raw = format!(r#"{{"type":"cmd","cmd":"download",{bad}}}"#);
+            assert_eq!(UiMessage::parse(&raw), None, "{bad}");
+        }
     }
 
     #[test]

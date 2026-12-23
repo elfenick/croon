@@ -28,7 +28,7 @@ Croon gives your music its own window. It plays the official YouTube Music site 
 - **Mute** with a button or the M key, except during ads.
 - **Real audio quality:** the bitrate YouTube reports for the song that is playing.
 - **Song instead of video** when there is a choice (Premium).
-- **Download progress** for YouTube Music's own offline downloads (Premium).
+- **Downloads:** a button shows whether the song is downloaded, and downloads or removes it. Croon also shows the progress of YouTube Music's own offline downloads (Premium).
 - **Local history** that stays on your computer, with search and your most played songs of the month and of all time.
 - **Its own sound source,** so OBS can capture only Croon.
 - **English and Spanish:** English by default. Change it under **Settings > Language / Idioma**; it applies at once, without interrupting the music.

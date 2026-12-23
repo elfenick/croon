@@ -207,6 +207,8 @@ svg{display:block}.oculto{position:absolute;width:0;height:0}
 #mandos [data-orden=like][aria-pressed=true]{color:var(--v)}
 #mandos [data-orden=like][aria-pressed=true] svg{fill:currentColor}
 #mandos [data-orden=dislike][aria-pressed=true],#mandos [data-orden=expand][aria-pressed=true]{background:var(--relieve);color:var(--v)}
+#b-baja[data-como=done],#b-baja[data-como=quitar]{color:var(--v)}
+#b-baja:is([data-como=active],[data-como=waiting],[data-como=paused]){background:linear-gradient(to right,var(--v) var(--p,0%),var(--relieve) var(--p,0%)) bottom/100% 3px no-repeat}
 #mandos #b-letra[aria-pressed=true],#mandos #b-mudo[aria-pressed=true],#mandos [data-orden=repeat][aria-pressed=true]{background:var(--relieve);color:var(--v)}
 #mandos .principal{width:50px;height:50px;background:var(--v);color:var(--tinta);margin:0 6px}
 #mandos .principal:hover:not(:disabled){background:var(--texto)}
@@ -272,7 +274,7 @@ svg{display:block}.oculto{position:absolute;width:0;height:0}
 #app.chico #mandos [data-orden=like]{grid-area:2/3}
 #app.chico #b-mudo{grid-area:2/4;margin-left:-6px}
 #app.chico #volumen{grid-area:2/5;width:100%}
-#app.chico :is([data-orden=dislike],[data-orden=menu],[data-orden=shuffle],[data-orden=repeat],[data-orden=expand],#lectura,#b-letra){display:none}
+#app.chico :is([data-orden=dislike],[data-orden=download],[data-orden=menu],[data-orden=shuffle],[data-orden=repeat],[data-orden=expand],#lectura,#b-letra){display:none}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(forced-colors:active){.otras i,.interruptor i,.temas i{forced-color-adjust:none}}

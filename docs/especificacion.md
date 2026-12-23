@@ -90,7 +90,7 @@ Rust solo acepta mensajes cuyo origen sea https://music.youtube.com.
 
 ~~~text
 {type:"state", videoId, title, artist, album, artUrl, duration, position, playing,
- volume, muted, liked, disliked, expanded, dressed, repeat, ad, itag, bitrate, premiumFormats, signedIn, subscriber, account, isVideo, path, list}
+ volume, muted, liked, disliked, expanded, dressed, repeat, ad, itag, bitrate, premiumFormats, signedIn, subscriber, account, isVideo, path, list, download}
 {type:"hello"}                              la página ha nacido
 {type:"downloads", total, done, failed, progress, items:[{id, title, artist, state, progress}]}
 {type:"queue", current, items:[{index, id, title, artist, length, artUrl}]}
@@ -105,6 +105,10 @@ ad es true, false o null. null significa que no se sabe: hay vídeo, pero no el 
 bitrate es la media en kbps que YouTube declara para el formato que suena en esa canción (averageBitrate). Sin dato, null.
 
 downloads se lee del almacén de la propia página (transfer, offlineVideoStreams y afines), sin peticiones, y solo se envía si algo cambia. state es "active", "waiting", "paused", "failed" o "done"; progress va de 0 a 1; items lleva 300 como mucho.
+
+download es null o {state, progress, inList}: cómo está la descarga de la canción que suena. state es uno de los de arriba, "none" (sin descargar) o "unavailable" (YouTube no la deja descargar). inList: vino con una lista y no se puede quitar sola. Solo con Premium y sin anuncio. La orden {cmd:"download", on, id} la descarga, la reanuda o la quita, si id sigue siendo la que suena.
+
+La página de Descargas de YouTube Music mide un botón por cada fila y dibuja todas las canciones antes de quitarlas: con cientos se congela. El puente le ahorra esos dos trabajos (alivia, en bridge.js) sin cambiar lo que se ve.
 
 repeat es "off", "all", "one" o null. Aleatorio es una acción sin estado. path no lleva la consulta.
 list es el identificador de la lista desde la que suena, según el reproductor o, si no lo da, la dirección de /watch. Solo letras, números, - y _, 100 como mucho; si no, "". Sirve para retomar la canción y no llega a la interfaz.

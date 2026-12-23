@@ -4,7 +4,7 @@
   const { prueba, espera, igual, cierto, corre } = Pruebas;
   const escena = document.getElementById('escena');
   const CAMPOS = ['type', 'videoId', 'title', 'artist', 'album', 'artUrl', 'duration', 'position', 'playing', 'volume', 'muted',
-    'liked', 'disliked', 'expanded', 'dressed', 'repeat', 'ad', 'itag', 'premiumFormats', 'signedIn', 'subscriber', 'account', 'isVideo', 'bitrate', 'path', 'list'];
+    'liked', 'disliked', 'expanded', 'dressed', 'repeat', 'ad', 'itag', 'premiumFormats', 'signedIn', 'subscriber', 'account', 'isVideo', 'bitrate', 'path', 'list', 'download'];
   const URL_AUDIO = 'https://rr1.googlevideo.com/videoplayback?sig=SECRETO';
 
   function monta(op = {}) {
@@ -326,6 +326,26 @@
     await espera(6000); const m = llegan().pop();
     igual([m.total, m.done, m.failed, m.progress], [3, 1, 0, 0.467]); igual(m.items.map(i => [i.id, i.state, i.progress]), [[A, 'active', 0.4], [C, 'waiting', 0], [B, 'done', 1]]); igual([m.items[0].title, m.items[0].artist], ['Uno', 'Ana']);
     const n = llegan().length; await espera(1500); igual(llegan().length, n, 'sin cambios no repite');
+  });
+
+  prueba('dice si la canción está descargada y le pide a la página descargarla o quitarla', async () => {
+    const clave = (id, t = '\x78') => encodeURIComponent(btoa('\x12' + String.fromCharCode(id.length) + id + ' ' + t + '(\x01')), ID = 'abcdefghijk';
+    const e = monta({ paga: true, p: { pausado: false } }); escena.insertAdjacentHTML('beforeend', '<ytmusic-player-queue></ytmusic-player-queue>');
+    let ent = {}; escena.querySelector('ytmusic-player-queue').queue = { store: { store: { getState: () => ({ entities: ent }) } } };
+    const hechos = [], crea = document.createElement; let dentro = null;
+    document.createElement = function (n) { const f = crea.apply(document, arguments); if (n === 'ytmusic-menu-service-item-download-renderer') f.sendOfflineAction = () => { dentro = !!f.closest('ytmusic-app'); const o = f.data.serviceEndpoint.offlineVideoEndpoint; hechos.push([o.videoId, o.action]); }; return f; };
+    try {
+      const pide = (on, id = ID) => { hechos.length = 0; e.orden('download', { on, id }); return hechos.slice(); }, como = async () => { await espera(2200); const d = e.estado().download; return d && [d.state, d.progress, d.inList]; };
+      const pone = (transferState, x) => { ent = Object.assign({ musicTrackDownloadMetadataEntity: { [clave(ID)]: {} }, transfer: { [clave(ID)]: { transferState } }, offlineVideoStreams: { [clave(ID)]: { streamsProgress: [{ numBytesDownloaded: '1', numTotalBytes: '4' }] } } }, x); };
+      igual(await como(), ['none', 0, false]); igual(pide(true), [[ID, 'ACTION_ADD']]); cierto(dentro, 'dentro de la app'); cierto(!escena.querySelector('ytmusic-menu-service-item-download-renderer'), 'no deja nada'); igual(pide(false), []); igual(pide(true, 'otracancion'), [], 'otra canción'); igual(pide('si'), []);
+      pone('TRANSFER_STATE_TRANSFERRING'); igual(await como(), ['active', 0.25, false]); igual(pide(true), []); igual(pide(false), [[ID, 'ACTION_REMOVE']]);
+      pone('TRANSFER_STATE_FAILED'); igual(pide(true), [[ID, 'ACTION_RETRY']]); pone('TRANSFER_STATE_PAUSED_BY_USER'); igual(pide(true), [[ID, 'ACTION_RESUME']]);
+      pone('TRANSFER_STATE_COMPLETE'); igual(await como(), ['done', 1, false]); igual(pide(false), [[ID, 'ACTION_REMOVE']]);
+      pone('TRANSFER_STATE_COMPLETE', { musicPlaylistDownloadMetadataEntity: { [clave('PLlista')]: {} }, musicPlaylist: { [clave('PLlista', '\x18')]: { tracks: [clave(ID, '\x1c')] } } }); igual(await como(), ['done', 1, true]); igual(pide(false), [], 'vino con una lista');
+      ent = { offlineabilityEntity: { [encodeURIComponent(btoa('\x12\x0d\n\x0b' + ID + ' \xf6\x01(\x01'))]: { addToOfflineButtonState: 'ADD_TO_OFFLINE_BUTTON_STATE_DISABLED' } } }; igual(await como(), ['unavailable', 0, false]); igual(pide(true), []);
+      ent = {}; e.p.anuncio = true; e.mp.classList.add('ad-showing'); igual(pide(true), [], 'anuncio'); igual(await como(), null, 'anuncio');
+    } finally { delete document.createElement; }
+    const g = monta({ paga: false }); escena.insertAdjacentHTML('beforeend', '<ytmusic-player-queue></ytmusic-player-queue>'); escena.querySelector('ytmusic-player-queue').queue = { store: { store: { getState: () => ({ entities: {} }) } } }; await espera(1200); igual(g.estado().download, null, 'sin Premium');
   });
 
   prueba('«Ver» en el aviso de una descarga abre la lista de Croon, y los demás avisos siguen igual', async () => {

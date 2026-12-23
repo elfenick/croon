@@ -236,6 +236,7 @@
       subscriber: leeSuscripcion(),
       account: leeCuenta(),
       isVideo: r.esVideo,
+      download: anuncio === false && (r.premium === true || leeSuscripcion() === true) ? leeDescarga(id) : null,
       list: leeLista(datos),
       path: texto(location.pathname)      // sin la consulta: puede llevar lo que se buscó
     };
@@ -365,7 +366,7 @@
   // Un solo temporizador. En pausa solo comprueba, cada cinco vueltas, que el reproductor siga ahí.
   function late() {
     vuelta++;
-    intenta(leeDescargas); intenta(leeCola); intenta(marcaFilas);
+    intenta(leeDescargas); intenta(leeCola); intenta(marcaFilas); if (!alivios) intenta(alivia);
     if (!suena() && video && vuelta % 5) return;
     conecta();
     publica();
@@ -399,16 +400,17 @@
   /* ---------- descargas ---------- */
 
   // Las hace la propia página, que lleva la cuenta de cada una en su almacén. Aquí solo se lee.
-  var CLASES = ['transfer', 'offlineVideoStreams', 'musicTrackDownloadMetadataEntity', 'offlineOrchestrationActionWrapperEntity', 'downloadStatusEntity', 'musicTrack'];
-  var vistas = [], firmaDescargas = '', descargas = {}, marcadas = false;
+  var CLASES = ['transfer', 'offlineVideoStreams', 'musicTrackDownloadMetadataEntity', 'offlineOrchestrationActionWrapperEntity', 'downloadStatusEntity', 'musicTrack',
+    'musicPlaylistDownloadMetadataEntity', 'musicPlaylist'];
+  var vistas = [], firmaDescargas = '', descargas = {}, enLista = {}, marcadas = false;
   var ESTADOS = { TRANSFER_STATE_COMPLETE: 'done', TRANSFER_STATE_FAILED: 'failed', TRANSFER_STATE_PAUSED_BY_USER: 'paused', TRANSFER_STATE_TRANSFERRING: 'active' };
 
   // La clave lleva dentro el identificador: 0x12, su longitud y el texto.
-  function idDeClave(clave) {
+  function deClave(clave) {
     var b = intenta(function () { return atob(decodeURIComponent(clave).replace(/-/g, '+').replace(/_/g, '/')); }, '');
-    var id = b.charCodeAt(0) === 0x12 ? b.substr(2, b.charCodeAt(1)) : '';
-    return /^[\w-]{11}$/.test(id) ? id : null;
+    return b.charCodeAt(0) === 0x12 ? b.substr(2, b.charCodeAt(1)) : '';
   }
+  function idDeClave(clave) { var id = deClave(clave); return /^[\w-]{11}$/.test(id) ? id : null; }
   function almacen() {
     return intenta(function () {
       var s = document.querySelector('ytmusic-player-queue').queue.store;
@@ -458,6 +460,14 @@
     });
     lista.sort(function (a, b) { return ORDEN.indexOf(a.state) - ORDEN.indexOf(b.state); });
     function cuantas(s) { return lista.filter(function (d) { return d.state === s; }).length; }
+    // Lo que vino con una lista descargada se quita quitando la lista.
+    enLista = {};
+    Object.keys(e.musicPlaylistDownloadMetadataEntity || {}).forEach(function (clave) {
+      var suya = deClave(clave);
+      Object.keys(e.musicPlaylist || {}).forEach(function (k) {
+        if (suya && deClave(k) === suya) intenta(function () { e.musicPlaylist[k].tracks.forEach(function (t) { var id = idDeClave(t); if (id) enLista[id] = true; }); });
+      });
+    });
     descargas = {};
     lista.forEach(function (d) { descargas[d.id] = d; });
     var m = { type: 'downloads', total: lista.length, done: cuantas('done'), failed: cuantas('failed'),
@@ -465,7 +475,7 @@
     var firma = JSON.stringify(m);
     if (firma === firmaDescargas || (!firmaDescargas && !lista.length)) return;
     firmaDescargas = firma;
-    envia(m);
+    envia(m); pronto();
   }
 
   // El «Ver» del aviso de una descarga cambia toda la página para enseñar su lista: se abre la de Croon, que
@@ -480,6 +490,74 @@
       envia({ type: 'showDownloads' });
     }, true);
   });
+
+  // La canción que suena: descargada, a medias, sin descargar, o de las que no se pueden.
+  function leeDescarga(id) {
+    var e = id && entidades();
+    if (!e) return null;
+    var d = descargas[id];
+    if (d) return { state: d.state, progress: d.progress, inList: enLista[id] === true };
+    var clave = encodeURIComponent(btoa('\x12' + String.fromCharCode(id.length + 2) + '\n' + String.fromCharCode(id.length) + id + ' \xf6\x01(\x01'));
+    var puede = intenta(function () { return e.offlineabilityEntity[clave].addToOfflineButtonState; }, null);
+    return { state: !puede || puede === 'ADD_TO_OFFLINE_BUTTON_STATE_ENABLED' ? 'none' : 'unavailable', progress: 0, inList: false };
+  }
+
+  // Lo hace la propia página con la opción «Descargar» de sus menús: aquí solo se le da la canción y se le pide.
+  function pideDescarga(si, id) {
+    if (typeof si !== 'boolean' || hayAnuncio() !== false || id !== texto((llama(reproductor, 'getVideoData') || {}).video_id)) return;
+    intenta(leeDescargas);
+    var d = leeDescarga(id), que = !d ? null : si ? { none: 'ACTION_ADD', failed: 'ACTION_RETRY', paused: 'ACTION_RESUME' }[d.state]
+      : descargas[id] && !d.inList ? 'ACTION_REMOVE' : null;
+    var sitio = busca('ytmusic-app');
+    if (!que || !sitio) return;
+    var f = document.createElement('ytmusic-menu-service-item-download-renderer'), c = f.polymerController || f.inst || f;
+    if (!tiene(c, 'sendOfflineAction')) return;
+    f.hidden = true;
+    sitio.appendChild(f);
+    intenta(function () {
+      f.data = { serviceEndpoint: { offlineVideoEndpoint: { videoId: id, action: que } } };
+      c.sendOfflineAction();
+    });
+    f.remove();
+    setTimeout(function () { intenta(leeDescargas); pronto(); }, 300);
+  }
+
+  // Con cientos de descargas, la pantalla de Descargas de la página se congela varios segundos por dos descuidos suyos:
+  // por cada fila mide un botón, aunque ese dato solo cuenta en los pódcast, y al entrar dibuja todas las canciones para
+  // quitarlas enseguida. Se evita solo ese trabajo; lo que se ve es lo mismo.
+  var alivios = 0;
+  function metodo(etiqueta, nombre, cambia) {
+    if (!window.customElements || !customElements.get(etiqueta)) return false;
+    var f = document.createElement(etiqueta), hecho = false;
+    [f.polymerController, f.inst, f].forEach(function (p) {
+      for (; p && p !== HTMLElement.prototype; p = Object.getPrototypeOf(p)) {
+        if (p === f || p === f.polymerController || p === f.inst) continue;
+        if (!Object.prototype.hasOwnProperty.call(p, nombre) || typeof p[nombre] !== 'function' || hecho) continue;
+        p[nombre] = cambia(p[nombre]); hecho = true;
+      }
+    });
+    return hecho;
+  }
+  function alivia() {
+    if (!customElements.get('ytmusic-responsive-list-item-renderer') || !customElements.get('ytmusic-offline-item-section-renderer')) return;
+    alivios = 1;
+    metodo('ytmusic-responsive-list-item-renderer', 'computeShouldAddPaddingToMenu', function (suyo) {
+      return function (datos) {
+        var podcast = intenta(function () { return JSON.stringify(datos.badges || []).indexOf('"RSS"') >= 0; }, true);
+        return podcast ? suyo.apply(this, arguments) : true;
+      };
+    });
+    // Empieza creyéndose otra pantalla, la de YouTube, hasta que le llega cuál es.
+    metodo('ytmusic-offline-item-section-renderer', 'updateRenderableData', function (suyo) {
+      return function () {
+        var yo = this;
+        intenta(function () {
+          if (yo.browseId === 'FEdownloads') yo.browseId = intenta(function () { return yo.mainContentData.endpoint.data.browseId; }, '') || 'FEmusic_offline';
+        });
+        return suyo.apply(this, arguments);
+      };
+    });
+  }
 
   /* ---------- cola ---------- */
 
@@ -694,6 +772,7 @@
         if (tiene(reproductor, o.on ? 'mute' : 'unMute')) llama(reproductor, o.on ? 'mute' : 'unMute');
         else if (video) intenta(function () { video.muted = o.on; });
         break;
+      case 'download': pideDescarga(o.on, o.id); break;
       case 'like':
         if (!pulsa('ytmusic-player-bar ytmusic-like-button-renderer #button-shape-like button')) {
           pulsa('ytmusic-player-bar ytmusic-like-button-renderer button[aria-pressed]');

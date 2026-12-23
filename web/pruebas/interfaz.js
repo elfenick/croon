@@ -268,6 +268,15 @@
     limpia(); boton('Abrir ajustes de YouTube Music').click(); igual(ordenes().map(o => o.path), ['/settings']); ir('oficial');
   });
 
+  prueba('el botón de descarga dice cómo está la canción, la descarga y la quita en dos pasos', async () => {
+    const b = $('#b-baja'), con = (state, x) => estado({ download: state && Object.assign({ state, progress: 0.386, inList: false }, x) }), pide = () => { limpia(); b.click(); return ordenes().map(o => [o.cmd, o.on, o.id]); }, icono = () => $('#u-baja').getAttribute('href');
+    con(null); cierto(oculto(b), 'sin dato'); con('raro'); cierto(oculto(b)); con('none'); cierto(!oculto(b)); igual([b.title, icono()], ['Descargar esta canción', '#i-bajar']); igual(pide(), [['download', true, ID]]);
+    con('active'); igual(b.title, 'Descargando, 38 %. Presiona para cancelar'); igual(pide(), [['download', false, ID]]); con('paused'); igual(pide(), [['download', true, ID]]); con('failed'); igual(pide(), [['download', true, ID]]);
+    con('done'); igual(icono(), '#i-bajada'); igual(pide(), [], 'primero pregunta'); igual([b.title, icono()], ['Presiona otra vez para quitar la descarga', '#i-quitar']); con('done'); igual(icono(), '#i-quitar', 'un estado nuevo no lo borra'); igual(pide(), [['download', false, ID]]);
+    con('done'); igual(pide(), []); estado({ videoId: 'otracancion', download: { state: 'done', progress: 1 } }); igual(icono(), '#i-bajada', 'otra canción'); igual(pide(), []); con('done'); 
+    con('done', { inList: true }); cierto(b.disabled, 'vino con una lista'); con('unavailable'); cierto(b.disabled); estado({ ad: true, download: { state: 'none' } }); cierto(oculto(b), 'anuncio'); estado();
+  });
+
   prueba('no me gusta, menú, cola y cuenta: enseñan la página y mandan su orden', () => {
     plan('premium'); estado({ disliked: true, expanded: true }); limpia();
     igual($('[data-orden=dislike]').getAttribute('aria-pressed'), 'true'); igual($('[data-orden=expand]').getAttribute('aria-pressed'), 'true');
@@ -595,8 +604,8 @@
     for (const v of ['letra', 'historial', 'descargas', 'ajustes']) { ir(v); mira(v); if (v === 'letra') await avisos(mira); }
     ir('oficial'); vacio(); puente('raro'); ir('letra'); mira('letra con fallo'); puente();
     cancion({ title: '' }); mira('sin título'); ajusta({ lyrics: false }); mira('letra apagada'); ajusta();
-    for (const x of [{ title: 'DATO (Live)' }, { title: 'DATO (Cover)' }, { title: 'DATO (Remix)' }, { isVideo: true }, { itag: 140 }, { itag: 249, bitrate: 50 }, { muted: true }, { playing: true }, { repeat: 'off' }, { repeat: 'all' }, { repeat: 'one' }]) { cancion(x); mira(JSON.stringify(x)); }
-    cancion(); ir('historial');
+    for (const x of [{ title: 'DATO (Live)' }, { title: 'DATO (Cover)' }, { title: 'DATO (Remix)' }, { isVideo: true }, { itag: 140 }, { itag: 249, bitrate: 50 }, { muted: true }, { playing: true }, { repeat: 'off' }, { repeat: 'all' }, { repeat: 'one' }, ...['none', 'unavailable', 'waiting', 'active', 'paused', 'failed', 'done'].map(state => ({ download: { state, progress: 0.3 } })), { download: { state: 'done', progress: 1, inList: true } }]) { cancion(x); mira(JSON.stringify(x)); }
+    cancion({ download: { state: 'done', progress: 1 } }); $('#b-baja').click(); mira('quitar la descarga'); cancion(); ir('historial');
     const h = (items, x) => da(Object.assign({ type: 'history', items }, x)), hoy = Date.now() / 1000, fila = (playedAt, plays) => ({ videoId: 'historiauno', title: '', artist: 'DATO', playedAt, plays });
     h([fila(hoy, 1), fila(hoy - 86400, 1)]); mira('historial'); h([]); mira('historial vacío'); const q = $('#h-q'), escribe = async v => { q.value = v; q.dispatchEvent(new Event('input')); await espera(260); };
     await escribe('zz'); h([], { q: 'zz', order: 'recent' }); mira('sin resultados'); $$('.filtros .opciones button')[1].click(); h([], { q: 'zz', order: 'month' }); mira('sin resultados del mes'); await escribe(''); h([], { q: '', order: 'month' }); mira('mes vacío'); h([fila(1, 1), fila(1, 12)], { q: '', order: 'month' }); mira('veces');

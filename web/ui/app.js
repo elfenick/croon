@@ -11,6 +11,7 @@
   const CALIDADES = { 141: ['alta', 'AAC'], 774: ['alta', 'Opus'], 140: ['normal', 'AAC'], 251: ['normal', 'Opus'],
     139: ['baja', 'AAC'], 599: ['baja', 'AAC'], 249: ['baja', 'Opus'], 250: ['baja', 'Opus'], 600: ['baja', 'Opus'] };
   const COMO = ['active', 'waiting', 'paused', 'failed', 'done'];
+  const BAJAS = ['none', 'unavailable', 'waiting', 'active', 'paused', 'failed', 'done'];
   const ACCIONES = ['toggle', 'next', 'prev', 'volumeUp', 'volumeDown', 'like'];
   const FALLOS = ['inUse', 'invalid', 'repeated', 'altGr'];
   const NO_ACTUALIZA = ['network', 'notGenuine', 'disk', 'installer'];
@@ -123,7 +124,8 @@
         videoId: idValido(m.videoId), title: txt(m.title), artist: txt(m.artist), album: txt(m.album), artUrl: urlArte(m.artUrl),
         duration: num(m.duration, 0, 1e6) || 0, position: num(m.position, 0, 1e6) || 0, playing: m.playing === true,
         volume: num(m.volume, 0, 100), muted: m.muted === true, liked: bool(m.liked), disliked: bool(m.disliked), expanded: m.expanded === true, repeat: ['off', 'all', 'one'].includes(m.repeat) ? m.repeat : null, ad: bool(m.ad),
-        itag: Number.isInteger(m.itag) ? m.itag : null, bitrate: num(m.bitrate, 1, 1e4), signedIn: bool(m.signedIn), isVideo: bool(m.isVideo)
+        itag: Number.isInteger(m.itag) ? m.itag : null, bitrate: num(m.bitrate, 1, 1e4), signedIn: bool(m.signedIn), isVideo: bool(m.isVideo),
+        download: esObjeto(m.download) && BAJAS.includes(m.download.state) ? { state: m.download.state, progress: num(m.download.progress, 0, 1) || 0, inList: m.download.inList === true } : null
       };
       const antes = estado, previa = posicion(), t = ahora();
       const misma = !!antes && antes.videoId === n.videoId;
@@ -327,6 +329,7 @@
     $('b-play').setAttribute('aria-label', nombre); $('b-play').title = nombre;
     const gusta = document.querySelector('[data-orden=like]');
     if (hay && e.liked !== null) gusta.setAttribute('aria-pressed', String(e.liked)); else gusta.removeAttribute('aria-pressed');
+    pintaBaja(hay && mando ? e.download : null);
     const noGusta = document.querySelector('[data-orden=dislike]'), abre = document.querySelector('[data-orden=expand]');
     if (hay && e.disliked !== null) noGusta.setAttribute('aria-pressed', String(e.disliked)); else noGusta.removeAttribute('aria-pressed');
     abre.setAttribute('aria-pressed', String(!!e && e.expanded && vista === 'oficial'));
@@ -704,6 +707,34 @@
   }
 
   /* ---------- descargas ---------- */
+
+  // El botón de la canción que suena. Quitarla pide presionar dos veces.
+  let quitando = null, quitaPend = 0;
+  function pintaBaja(d) {
+    const b = $('b-baja');
+    b.hidden = !d;
+    if (!d) b.title = di('baja.none'), b.setAttribute('aria-label', b.title);
+    if (!d || quitando !== estado.videoId || d.state !== 'done' || d.inList) { quitando = null; clearTimeout(quitaPend); }
+    if (!d) return;
+    const como = d.inList && d.state === 'done' ? 'lista' : quitando ? 'quitar' : d.state, p = Math.floor(d.progress * 100), nombre = di('baja.' + como, { p });
+    b.dataset.como = como === 'lista' ? 'done' : como; b.style.setProperty('--p', p + '%');
+    b.disabled = como === 'lista' || como === 'unavailable';
+    b.setAttribute('aria-label', nombre); b.title = nombre;
+    $('u-baja').setAttribute('href', como === 'quitar' ? '#i-quitar' : d.state === 'done' ? '#i-bajada' : '#i-bajar');
+  }
+  function alternaBaja() {
+    const d = estado && estado.download;
+    if (!d) return;
+    const si = ['none', 'paused', 'failed'].includes(d.state);
+    if (!si && d.inList) return;
+    if (d.state === 'done' && !quitando) {
+      quitando = estado.videoId; pintaBaja(d);
+      quitaPend = setTimeout(() => { quitando = null; pinta(); }, 4000);
+      return;
+    }
+    quitando = null; clearTimeout(quitaPend);
+    manda('download', { on: si, id: estado.videoId });
+  }
 
   const bajando = () => !!bajadas && bajadas.done + bajadas.failed < bajadas.total;
   function pintaDescargas() {
@@ -1135,7 +1166,7 @@
       const r = b.getBoundingClientRect(), z = $('oficial').getBoundingClientRect();
       return manda('menu', { at: Math.min(1, Math.max(0, (r.left + r.width / 2 - z.left) / z.width)) });
     }
-    if (o === 'toggle') reproduce(); else manda(o);
+    if (o === 'toggle') reproduce(); else if (o === 'download') alternaBaja(); else manda(o);
   });
   $('b-mudo').addEventListener('click', silencia);
   // La página no se entera de los clics de aquí: su menú abierto hay que cerrarlo a mano.
