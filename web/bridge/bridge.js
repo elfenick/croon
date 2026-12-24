@@ -160,6 +160,11 @@
     return modo === 'NONE' ? 'off' : modo === 'ALL' ? 'all' : modo === 'ONE' ? 'one' : null;
   }
 
+  // El atributo solo existe mientras está activada. Sin repeat-mode la barra aún se está montando y no se sabe.
+  function leeAleatorio() {
+    return intenta(function () { return barra.hasAttribute('repeat-mode') ? barra.hasAttribute('shuffle-on') : null; }, null);
+  }
+
   function leeSesion() {
     var v = intenta(function () { return window.ytcfg.get('LOGGED_IN'); }, null);
     if (typeof v === 'boolean') return v;
@@ -228,6 +233,7 @@
       expanded: !!busca('ytmusic-app-layout[player-page-open]'),
       dressed: puesto,
       repeat: leeRepite(),
+      shuffle: leeAleatorio(),
       ad: anuncio,
       itag: itag,
       bitrate: itag !== null && r.medias[itag] || null,
@@ -347,7 +353,7 @@
     if (!barra || !barra.isConnected) {
       barra = busca('ytmusic-player-bar');
       if (barra && mira) {
-        intenta(function () { mira.observe(barra, { attributes: true, attributeFilter: ['repeat-mode'] }); });
+        intenta(function () { mira.observe(barra, { attributes: true, attributeFilter: ['repeat-mode', 'shuffle-on'] }); });
       }
     }
     if (!marco || !marco.isConnected) {

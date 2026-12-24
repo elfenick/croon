@@ -123,7 +123,7 @@
       const n = {
         videoId: idValido(m.videoId), title: txt(m.title), artist: txt(m.artist), album: txt(m.album), artUrl: urlArte(m.artUrl),
         duration: num(m.duration, 0, 1e6) || 0, position: num(m.position, 0, 1e6) || 0, playing: m.playing === true,
-        volume: num(m.volume, 0, 100), muted: m.muted === true, liked: bool(m.liked), disliked: bool(m.disliked), expanded: m.expanded === true, repeat: ['off', 'all', 'one'].includes(m.repeat) ? m.repeat : null, ad: bool(m.ad),
+        volume: num(m.volume, 0, 100), muted: m.muted === true, liked: bool(m.liked), disliked: bool(m.disliked), expanded: m.expanded === true, repeat: ['off', 'all', 'one'].includes(m.repeat) ? m.repeat : null, shuffle: bool(m.shuffle), ad: bool(m.ad),
         itag: Number.isInteger(m.itag) ? m.itag : null, bitrate: num(m.bitrate, 1, 1e4), signedIn: bool(m.signedIn), isVideo: bool(m.isVideo),
         download: esObjeto(m.download) && BAJAS.includes(m.download.state) ? { state: m.download.state, progress: num(m.download.progress, 0, 1) || 0, inList: m.download.inList === true } : null
       };
@@ -338,6 +338,8 @@
     repite.setAttribute('aria-label', nombreRepite); repite.title = nombreRepite;
     if (r) repite.setAttribute('aria-pressed', String(r !== 'off')); else repite.removeAttribute('aria-pressed');
     $('u-repite').setAttribute('href', r === 'one' ? '#i-repite-una' : '#i-repite');
+    const mezcla = document.querySelector('[data-orden=shuffle]');
+    if (e && e.shuffle !== null) mezcla.setAttribute('aria-pressed', String(e.shuffle)); else mezcla.removeAttribute('aria-pressed');
     const vol = $('volumen');
     vol.disabled = !e || m === 'fallo' || e.volume === null;
     if (e && e.volume !== null && ahora() > volumenHasta) vol.value = e.volume;

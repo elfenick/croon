@@ -4,7 +4,7 @@
   const { prueba, espera, igual, cierto, corre } = Pruebas;
   const escena = document.getElementById('escena');
   const CAMPOS = ['type', 'videoId', 'title', 'artist', 'album', 'artUrl', 'duration', 'position', 'playing', 'volume', 'muted',
-    'liked', 'disliked', 'expanded', 'dressed', 'repeat', 'ad', 'itag', 'premiumFormats', 'signedIn', 'subscriber', 'account', 'isVideo', 'bitrate', 'path', 'list', 'download'];
+    'liked', 'disliked', 'expanded', 'dressed', 'repeat', 'shuffle', 'ad', 'itag', 'premiumFormats', 'signedIn', 'subscriber', 'account', 'isVideo', 'bitrate', 'path', 'list', 'download'];
   const URL_AUDIO = 'https://rr1.googlevideo.com/videoplayback?sig=SECRETO';
 
   function monta(op = {}) {
@@ -241,6 +241,13 @@
   prueba('lee el modo de repetición del atributo, y null si no lo conoce', async () => {
     const e = monta(), b = escena.querySelector('ytmusic-player-bar'); await espera(200); igual(e.estado().repeat, null, 'sin atributo');
     for (const [v, r] of [['NONE', 'off'], ['ALL', 'all'], ['ONE', 'one'], ['RARO', null]]) { b.setAttribute('repeat-mode', v); await espera(200); igual(e.estado().repeat, r, v); }
+  });
+
+  prueba('lee si la reproducción aleatoria está activada, y null si la barra aún no dice nada', async () => {
+    const e = monta(), b = escena.querySelector('ytmusic-player-bar'); await espera(200); igual(e.estado().shuffle, null, 'sin barra lista');
+    b.setAttribute('repeat-mode', 'NONE'); await espera(200); igual(e.estado().shuffle, false, 'desactivada');
+    b.setAttribute('shuffle-on', ''); await espera(200); igual(e.estado().shuffle, true, 'activada');
+    b.removeAttribute('shuffle-on'); await espera(200); igual(e.estado().shuffle, false, 'otra vez desactivada');
   });
 
   prueba('como mucho un mensaje por segundo al sonar, y ninguno en pausa', async () => {

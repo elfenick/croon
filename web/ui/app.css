@@ -209,7 +209,7 @@ svg{display:block}.oculto{position:absolute;width:0;height:0}
 #mandos [data-orden=dislike][aria-pressed=true],#mandos [data-orden=expand][aria-pressed=true]{background:var(--relieve);color:var(--v)}
 #b-baja[data-como=done],#b-baja[data-como=quitar]{color:var(--v)}
 #b-baja:is([data-como=active],[data-como=waiting],[data-como=paused]){background:linear-gradient(to right,var(--v) var(--p,0%),var(--relieve) var(--p,0%)) bottom/100% 3px no-repeat}
-#mandos #b-letra[aria-pressed=true],#mandos #b-mudo[aria-pressed=true],#mandos [data-orden=repeat][aria-pressed=true]{background:var(--relieve);color:var(--v)}
+#mandos #b-letra[aria-pressed=true],#mandos #b-mudo[aria-pressed=true],#mandos [data-orden=repeat][aria-pressed=true],#mandos [data-orden=shuffle][aria-pressed=true]{background:var(--relieve);color:var(--v)}
 #mandos .principal{width:50px;height:50px;background:var(--v);color:var(--tinta);margin:0 6px}
 #mandos .principal:hover:not(:disabled){background:var(--texto)}
 #mandos .principal svg{width:24px;height:24px;fill:currentColor}

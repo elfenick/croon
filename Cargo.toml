@@ -4,7 +4,7 @@ members = ["crates/croon-core", "crates/croon-app", "crates/croon-icono"]
 default-members = ["crates/croon-app"]
 
 [workspace.package]
-version = "0.3.2"
+version = "0.3.3"
 edition = "2021"
 publish = false
 

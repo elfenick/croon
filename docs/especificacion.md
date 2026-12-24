@@ -90,7 +90,7 @@ Rust solo acepta mensajes cuyo origen sea https://music.youtube.com.
 
 ~~~text
 {type:"state", videoId, title, artist, album, artUrl, duration, position, playing,
- volume, muted, liked, disliked, expanded, dressed, repeat, ad, itag, bitrate, premiumFormats, signedIn, subscriber, account, isVideo, path, list, download}
+ volume, muted, liked, disliked, expanded, dressed, repeat, shuffle, ad, itag, bitrate, premiumFormats, signedIn, subscriber, account, isVideo, path, list, download}
 {type:"hello"}                              la página ha nacido
 {type:"downloads", total, done, failed, progress, items:[{id, title, artist, state, progress}]}
 {type:"queue", current, items:[{index, id, title, artist, length, artUrl}]}
@@ -110,7 +110,7 @@ download es null o {state, progress, inList}: cómo está la descarga de la canc
 
 La página de Descargas de YouTube Music mide un botón por cada fila y dibuja todas las canciones antes de quitarlas: con cientos se congela. El puente le ahorra esos dos trabajos (alivia, en bridge.js) sin cambiar lo que se ve.
 
-repeat es "off", "all", "one" o null. Aleatorio es una acción sin estado. path no lleva la consulta.
+repeat es "off", "all", "one" o null. shuffle es true, false o null, según el atributo shuffle-on de la barra de la página. path no lleva la consulta.
 list es el identificador de la lista desde la que suena, según el reproductor o, si no lo da, la dirección de /watch. Solo letras, números, - y _, 100 como mucho; si no, "". Sirve para retomar la canción y no llega a la interfaz.
 reason de bridge puede ser "no-player" o "autoplay"; este último significa que Windows pide pulsar reproducir en la página.
 

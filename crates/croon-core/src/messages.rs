@@ -33,6 +33,8 @@ pub struct PlayerState {
     pub dressed: bool,
     /// "off", "all" o "one".
     pub repeat: Option<String>,
+    /// La reproducción aleatoria está activada.
+    pub shuffle: Option<bool>,
     /// None: no se sabe, y entonces se trata como un anuncio.
     pub ad: Option<bool>,
     pub itag: Option<i64>,
@@ -324,6 +326,7 @@ impl PlayerState {
             dressed: boolean(map, "dressed").unwrap_or(false),
             repeat: Some(text(map, "repeat"))
                 .filter(|r| matches!(r.as_str(), "off" | "all" | "one")),
+            shuffle: boolean(map, "shuffle"),
             ad,
             itag: map.get("itag").and_then(Value::as_i64),
             premium_formats: boolean(map, "premiumFormats"),
@@ -576,7 +579,7 @@ mod tests {
 
     const STATE: &str = r#"{"type":"state","videoId":"abc","title":"T","artist":"A","album":null,
         "artUrl":"https://i.ytimg.com/a.jpg","duration":200.5,"position":3,"playing":true,"volume":55,
-        "muted":false,"liked":null,"repeat":"all","ad":false,"itag":251,"premiumFormats":null,"signedIn":true,
+        "muted":false,"liked":null,"repeat":"all","shuffle":true,"ad":false,"itag":251,"premiumFormats":null,"signedIn":true,
         "isVideo":null,"path":"/watch","extra":1}"#;
 
     #[test]
@@ -699,15 +702,17 @@ mod tests {
         assert!(v["liked"].is_null() && v["album"].is_null());
         assert!(v.get("extra").is_none());
         assert_eq!(v["repeat"], "all");
+        assert_eq!(v["shuffle"], true);
     }
 
     #[test]
     fn wrong_field_types_become_unknown() {
-        let raw = r#"{"type":"state","ad":false,"volume":900,"itag":"x","premiumFormats":"yes","repeat":"x","duration":-4}"#;
+        let raw = r#"{"type":"state","ad":false,"volume":900,"itag":"x","premiumFormats":"yes","repeat":"x","shuffle":"x","duration":-4}"#;
         let Some(BridgeMessage::State(s)) = BridgeMessage::parse(raw) else {
             panic!()
         };
         assert_eq!(s.repeat, None);
+        assert_eq!(s.shuffle, None);
         assert_eq!(
             (s.volume, s.itag, s.premium_formats, s.duration),
             (100.0, None, None, 0.0)

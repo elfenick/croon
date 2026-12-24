@@ -142,13 +142,17 @@
     igual($('[data-orden=shuffle]').getAttribute('aria-pressed'), null, 'aleatorio');
   });
 
-  prueba('repetir muestra su modo real; mezclar no afirma ninguno', () => {
+  prueba('repetir y mezclar muestran su modo real', () => {
     const b = $('[data-orden=repeat]'), s = $('[data-orden=shuffle]');
     for (const [repeat, pulsado, nombre, icono] of [['off', 'false', 'Repetir', '#i-repite'], ['all', 'true', 'Repetir todo', '#i-repite'], ['one', 'true', 'Repetir esta canción', '#i-repite-una'],
       [null, null, 'Cambiar repetición', '#i-repite'], [undefined, null, 'Cambiar repetición', '#i-repite'], ['ALL', null, 'Cambiar repetición', '#i-repite'], [true, null, 'Cambiar repetición', '#i-repite']]) {
       estado({ repeat }); igual([b.getAttribute('aria-pressed'), b.getAttribute('aria-label'), $('#u-repite').getAttribute('href')], [pulsado, nombre, icono], String(repeat));
     }
-    igual([s.getAttribute('aria-pressed'), s.getAttribute('aria-label')], [null, 'Mezclar la cola']);
+    for (const [shuffle, pulsado] of [[true, 'true'], [false, 'false'], [null, null], [undefined, null], ['true', null]]) {
+      estado({ shuffle }); igual([s.getAttribute('aria-pressed'), s.getAttribute('aria-label')], [pulsado, 'Mezclar la cola'], String(shuffle));
+    }
+    const fondo = () => { s.getAnimations().forEach(a => a.finish()); return getComputedStyle(s).backgroundColor; };
+    estado({ shuffle: false }); const apagado = fondo(); estado({ shuffle: true }); cierto(fondo() !== apagado, 'se ve activado'); estado();
   });
 
   prueba('el tipo de versión sale de las marcas del título', () => {
