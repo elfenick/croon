@@ -449,6 +449,10 @@ impl App {
     }
 
     fn page_not_loaded(&mut self) {
+        // El puente ya contó algo de esta página: se cortó el final de su carga, pero funciona.
+        if self.state.is_some() {
+            return;
+        }
         system::log("la página no se pudo cargar");
         self.page_failed = true;
         self.bridge_deadline = None;

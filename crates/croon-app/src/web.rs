@@ -8,7 +8,7 @@ use croon_core::{
 };
 use std::{
     borrow::Cow,
-    cell::RefCell,
+    cell::{Cell, RefCell},
     path::PathBuf,
     rc::Rc,
     sync::{Arc, Mutex, PoisonError},
@@ -18,7 +18,7 @@ use tao::{
     window::{Window, WindowId},
 };
 use webview2_com::{
-    take_pwstr, AddScriptToExecuteOnDocumentCreatedCompletedHandler,
+    take_pwstr, AddScriptToExecuteOnDocumentCreatedCompletedHandler, ContentLoadingEventHandler,
     ContextMenuRequestedEventHandler, FocusChangedEventHandler, Microsoft::Web::WebView2::Win32::*,
     NavigationCompletedEventHandler, ProcessFailedEventHandler, WindowCloseRequestedEventHandler,
 };
@@ -164,6 +164,19 @@ fn watch(view: &WebView, page: bool, proxy: &EventLoopProxy<Event>) -> wry::Resu
             &mut token,
         )?;
         if page {
+            // La última carga que llegó a sustituir a la página, aunque fuera por un error.
+            let shown = Rc::new(Cell::new(0));
+            let last_shown = shown.clone();
+            webview.add_ContentLoading(
+                &ContentLoadingEventHandler::create(Box::new(move |_, args| {
+                    let Some(args) = args else { return Ok(()) };
+                    let mut id = 0;
+                    args.NavigationId(&mut id)?;
+                    last_shown.set(id);
+                    Ok(())
+                })),
+                &mut token,
+            )?;
             webview.add_NavigationCompleted(
                 &NavigationCompletedEventHandler::create(Box::new(move |_, args| {
                     let Some(args) = args else { return Ok(()) };
@@ -171,8 +184,14 @@ fn watch(view: &WebView, page: bool, proxy: &EventLoopProxy<Event>) -> wry::Resu
                     let mut status = COREWEBVIEW2_WEB_ERROR_STATUS::default();
                     args.IsSuccess(&mut ok)?;
                     args.WebErrorStatus(&mut status)?;
-                    // Una navegación cancelada (por el filtro, por otra nueva) no cambia nada.
-                    if !ok.as_bool() && status != COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED {
+                    let mut id = 0;
+                    args.NavigationId(&mut id)?;
+                    // Una navegación cancelada (por el filtro, por otra nueva) no cambia nada, y
+                    // una interrumpida antes de mostrarse deja la página de antes, que funciona.
+                    if !ok.as_bool()
+                        && status != COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED
+                        && id == shown.get()
+                    {
                         let _ = loads.send_event(Event::PageFailed);
                     }
                     Ok(())
