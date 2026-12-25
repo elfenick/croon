@@ -138,7 +138,19 @@
     return mismo ? m : null;
   }
 
+  // YouTube Music reparte dos barras según la cuenta: ytmusic-player-bar y, la nueva, ytmusic-miniplayer.
+  // La nueva no lleva atributos con su estado: los botones dicen si están pulsados y el resto está en el almacén.
+  var NUEVA = 'ytmusic-miniplayer ';
+  function pulsado(sel) {
+    var v = intenta(function () { return busca(NUEVA + sel).getAttribute('aria-pressed'); }, null);
+    return v === 'true' ? true : v === 'false' ? false : null;
+  }
+  function modoCola(nombre) {
+    return busca(NUEVA) ? intenta(function () { return almacen().getState().queue[nombre]; }, null) : null;
+  }
+
   function leeNoGusta() {
+    if (!observadoLike) return pulsado('dislike-button-view-model button');
     var s = intenta(function () { return observadoLike.getAttribute('like-status'); }, null);
     return s === 'DISLIKE' ? true : s === 'LIKE' || s === 'INDIFFERENT' ? false : null;
   }
@@ -146,7 +158,7 @@
   function leeGusta() {
     var e = observadoLike && observadoLike.isConnected ? observadoLike
       : busca('ytmusic-player-bar ytmusic-like-button-renderer');
-    if (!e) return null;
+    if (!e) return pulsado('like-button-view-model button');
     var s = intenta(function () { return e.getAttribute('like-status'); }, null);
     if (s === 'LIKE') return true;
     if (s === 'INDIFFERENT' || s === 'DISLIKE') return false;
@@ -156,12 +168,14 @@
 
   // La barra guarda el modo en un atributo que no depende del idioma.
   function leeRepite() {
-    var modo = intenta(function () { return barra.getAttribute('repeat-mode'); }, null);
+    var modo = intenta(function () { return barra.getAttribute('repeat-mode'); }, null) || modoCola('repeatMode');
     return modo === 'NONE' ? 'off' : modo === 'ALL' ? 'all' : modo === 'ONE' ? 'one' : null;
   }
 
   // El atributo solo existe mientras está activada. Sin repeat-mode la barra aún se está montando y no se sabe.
   function leeAleatorio() {
+    var v = modoCola('shuffleEnabled');
+    if (typeof v === 'boolean') return v;
     return intenta(function () { return barra.hasAttribute('repeat-mode') ? barra.hasAttribute('shuffle-on') : null; }, null);
   }
 
@@ -251,7 +265,7 @@
   /* ---------- aspecto ---------- */
 
   // Sin alguna de estas piezas la página ha cambiado: es mejor dejarla como es.
-  var PIEZAS = ['ytmusic-app-layout', 'ytmusic-nav-bar', 'ytmusic-player-bar', '#guide-wrapper, #mini-guide'];
+  var PIEZAS = ['ytmusic-app-layout', 'ytmusic-nav-bar', 'ytmusic-player-bar, ytmusic-miniplayer', '#guide-wrapper, #mini-guide'];
 
   function ajustaVestido() {
     var enteras = PIEZAS.every(function (p) { return !!busca(p); });
@@ -351,9 +365,9 @@
       }
     }
     if (!barra || !barra.isConnected) {
-      barra = busca('ytmusic-player-bar');
+      barra = busca('ytmusic-player-bar, ytmusic-miniplayer');
       if (barra && mira) {
-        intenta(function () { mira.observe(barra, { attributes: true, attributeFilter: ['repeat-mode', 'shuffle-on'] }); });
+        intenta(function () { mira.observe(barra, { attributes: true, subtree: barra.localName === 'ytmusic-miniplayer', attributeFilter: ['repeat-mode', 'shuffle-on', 'aria-pressed', 'title'] }); });
       }
     }
     if (!marco || !marco.isConnected) {
@@ -743,12 +757,12 @@
       case 'next':
         if (hayAnuncio() !== false) return;
         if (tiene(reproductor, 'nextVideo')) llama(reproductor, 'nextVideo');
-        else pulsa('ytmusic-player-bar .next-button');
+        else pulsa('ytmusic-player-bar .next-button') || pulsa(NUEVA + '.ytmusicPlayerControlsNextButton button');
         break;
       case 'prev':
         if (hayAnuncio() !== false) return;
         if (tiene(reproductor, 'previousVideo')) llama(reproductor, 'previousVideo');
-        else pulsa('ytmusic-player-bar .previous-button');
+        else pulsa('ytmusic-player-bar .previous-button') || pulsa(NUEVA + '.ytmusicPlayerControlsPreviousButton button');
         break;
       case 'seek':
         n = numero(o.position);
@@ -781,22 +795,22 @@
       case 'download': pideDescarga(o.on, o.id); break;
       case 'like':
         if (!pulsa('ytmusic-player-bar ytmusic-like-button-renderer #button-shape-like button')) {
-          pulsa('ytmusic-player-bar ytmusic-like-button-renderer button[aria-pressed]');
+          pulsa('ytmusic-player-bar ytmusic-like-button-renderer button[aria-pressed]') || pulsa(NUEVA + 'like-button-view-model button');
         }
         break;
       case 'dislike':
         if (hayAnuncio() !== false) return;      // puede pasar a la siguiente canción
-        pulsa('ytmusic-player-bar ytmusic-like-button-renderer #button-shape-dislike button');
+        pulsa('ytmusic-player-bar ytmusic-like-button-renderer #button-shape-dislike button') || pulsa(NUEVA + 'dislike-button-view-model button');
         break;
       case 'menu':
         // Vestida, el botón de la página no se ve: se pone encima del de Croon para que el menú salga ahí.
         n = numero(o.at);
         if (n !== null) intenta(function () { document.documentElement.setAttribute('croon-menu', (n * 100).toFixed(2) + 'vw'); });
-        alterna('ytmusic-player-bar', function () { pulsa('ytmusic-player-bar ytmusic-menu-renderer button'); });
+        alterna('ytmusic-player-bar, ytmusic-miniplayer', function () { pulsa('ytmusic-player-bar ytmusic-menu-renderer button') || pulsa(NUEVA + '.ytMusicMiniPlayerMenuButton button'); });
         break;
       case 'closeMenu': cierraMenus(); break;
       case 'expand':
-        pulsa('ytmusic-player-bar .toggle-player-page-button button') || pulsa('ytmusic-player-bar .toggle-player-page-button');
+        pulsa('ytmusic-player-bar .toggle-player-page-button button') || pulsa('ytmusic-player-bar .toggle-player-page-button') || pulsa(NUEVA);
         break;
       case 'account':
         alterna('ytmusic-nav-bar', function () {
@@ -808,8 +822,8 @@
       case 'dress': viste(o); break;
       case 'colors': colorea(o); break;
       case 'songs': quiereCancion = o.on === true; probado = null; intenta(ajustaCancion); break;
-      case 'shuffle': pulsa('ytmusic-player-bar .shuffle'); break;
-      case 'repeat': pulsa('ytmusic-player-bar .repeat'); break;
+      case 'shuffle': pulsa('ytmusic-player-bar .shuffle') || pulsa(NUEVA + '.ytmusicPlayerControlsShuffleButton button'); break;
+      case 'repeat': pulsa('ytmusic-player-bar .repeat') || pulsa(NUEVA + '.ytmusicPlayerControlsRepeatButton button'); break;
       case 'open': abre(o.path); break;
       case 'jump':
         if (hayAnuncio() !== false) return;

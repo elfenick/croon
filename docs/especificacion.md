@@ -13,7 +13,7 @@
 ## Alcance
 
 - Página oficial en el centro: buscar, biblioteca, mixes, anuncios y descargas tal como los dé YouTube.
-- Un solo reproductor: con la sesión iniciada y sin anuncios, la página lleva el aspecto de Croon (web/bridge/vestido.css) y oculta su barra superior y su reproductor. Sus secciones y listas quedan a la izquierda.
+- Un solo reproductor: con la sesión iniciada y sin anuncios, la página lleva el aspecto de Croon (web/bridge/vestido.css) y oculta su barra superior y su reproductor. YouTube Music reparte dos reproductores según la cuenta, ytmusic-player-bar y ytmusic-miniplayer, y el puente entiende los dos. Sus secciones y listas quedan a la izquierda.
 - Croon inferior: letra que fluye, línea de tiempo, canción actual, calidad real y controles, incluidos No me gusta, menú de la canción, y cola con vídeo.
 - Otras versiones (en vivo, vídeo, cover, remix), en la pantalla Letra.
 - Identidad propia en Windows: ventana de croon.exe, controles multimedia a nombre de Croon.Reproductor y sonido que se puede capturar eligiendo croon.exe.

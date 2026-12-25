@@ -283,6 +283,28 @@
     const g = monta(); await espera(100); g.orden('dress', { on: true, css }); igual(puestas(), 1); await espera(22000); igual(puestas(), 0, 'las piezas no llegaron'); igual(e.llamadas, [], 'no toca el reproductor');
   });
 
+  prueba('con la barra nueva de YouTube Music tampoco hay dos reproductores, y los mandos funcionan', async () => {
+    const e = monta(), css = 'ytmusic-miniplayer { opacity: 0 }'; escena.querySelector('ytmusic-player-bar').remove();
+    const app = escena.querySelector('ytmusic-app'), boton = (clase, dentro) => '<div class="' + clase + '">' + (dentro || '<button aria-pressed="false"></button>') + '</div>';
+    app.insertAdjacentHTML('beforeend', '<ytmusic-app-layout></ytmusic-app-layout><ytmusic-nav-bar></ytmusic-nav-bar><div id="guide-wrapper"></div><ytmusic-miniplayer>' +
+      boton('ytmusicPlayerControlsShuffleButton') + boton('ytmusicPlayerControlsRepeatButton') + boton('ytMusicMiniPlayerMenuButton') +
+      '<like-button-view-model><button aria-pressed="false"></button></like-button-view-model><dislike-button-view-model><button aria-pressed="false"></button></dislike-button-view-model></ytmusic-miniplayer>' +
+      '<ytmusic-player-queue></ytmusic-player-queue><ytmusic-popup-container><tp-yt-iron-dropdown></tp-yt-iron-dropdown></ytmusic-popup-container>');
+    let q = { items: [], repeatMode: 'NONE', shuffleEnabled: false }; escena.querySelector('ytmusic-player-queue').queue = { store: { store: { getState: () => ({ entities: {}, queue: q }) } } };
+    const mini = escena.querySelector('ytmusic-miniplayer'), de = s => mini.querySelector(s + ' button'), hechos = [];
+    const puestas = () => document.adoptedStyleSheets.filter(h => h.cssRules[0].selectorText === 'ytmusic-miniplayer').length;      // el puente de otra prueba también puede vestirse
+    mini.addEventListener('click', x => hechos.push(x.target === mini ? 'ampliar' : x.target.parentElement.className || x.target.parentElement.localName));
+    e.orden('dress', { on: true, css }); await espera(22000); igual(puestas(), 1, 'sigue vestida pasados los 20 s');
+    const lee = () => { const s = e.estado(); return [s.dressed, s.liked, s.disliked, s.repeat, s.shuffle]; }; igual(lee(), [true, false, false, 'off', false]);
+    q = Object.assign({}, q, { repeatMode: 'ONE', shuffleEnabled: true }); de('like-button-view-model').setAttribute('aria-pressed', 'true'); await espera(200); igual(lee(), [true, true, false, 'one', true], 'se entera en pausa');
+    de('like-button-view-model').setAttribute('aria-pressed', 'false'); de('dislike-button-view-model').setAttribute('aria-pressed', 'true'); await espera(200); igual(lee().slice(1, 3), [false, true]);
+    ['like', 'dislike', 'shuffle', 'repeat', 'expand'].forEach(c => e.orden(c)); igual(hechos, ['like-button-view-model', 'dislike-button-view-model', 'ytmusicPlayerControlsShuffleButton', 'ytmusicPlayerControlsRepeatButton', 'ampliar']);
+    const d = escena.querySelector('tp-yt-iron-dropdown'), b = de('.ytMusicMiniPlayerMenuButton'); d.close = () => { d.opened = false; }; b.addEventListener('click', () => { d.opened = true; d.positionTarget = b; });
+    e.orden('menu', { at: 0.25 }); igual(d.opened, true, 'menú'); e.orden('menu', { at: 0.25 }); igual(d.opened, false, 'se cierra');
+    e.p.anuncio = true; e.mp.classList.add('ad-showing'); await espera(200); igual(puestas(), 0, 'anuncio'); hechos.length = 0; e.orden('dislike'); igual(hechos, []);
+    e.p.anuncio = false; e.mp.classList.remove('ad-showing'); await espera(200); igual(puestas(), 1, 'vuelve'); e.orden('dress', { on: false });
+  });
+
   prueba('en un anuncio no se puede marcar «No me gusta»', async () => {
     const e = monta({ p: { anuncio: true } }), caja = document.createElement('div'), b = document.createElement('button');
     caja.id = 'button-shape-dislike'; caja.append(b); escena.querySelector('ytmusic-like-button-renderer').append(caja);

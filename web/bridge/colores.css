@@ -47,7 +47,7 @@ html, body { background: var(--c-fondo) !important; }
 * { scrollbar-color: var(--c-barra) transparent; scrollbar-width: thin; }
 ytmusic-carousel *, ytmusic-chip-cloud-renderer, ytmusic-chip-cloud-renderer *, .tabs-content.tp-yt-paper-tabs { scrollbar-width: none; }
 
-#player-bar-background.ytmusic-app-layout, ytmusic-player-bar { background: var(--c-hondo) !important; }
+#player-bar-background.ytmusic-app-layout, ytmusic-player-bar, ytmusic-miniplayer { background: var(--c-hondo) !important; }
 #nav-bar-background.ytmusic-app-layout { background: var(--c-fondo) !important; }
 ytmusic-multi-page-menu-renderer { background: var(--c-hondo) !important; }
 

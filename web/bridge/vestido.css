@@ -11,13 +11,13 @@ html { overflow-x: hidden; }
 
 /* La barra de arriba y el reproductor ya están en Croon. Se quedan en su sitio, sin verse,
    porque los menús de la cuenta y de la canción se abren junto a sus botones. */
-ytmusic-nav-bar, ytmusic-player-bar { opacity: 0 !important; pointer-events: none !important; }
-ytmusic-player-bar { transform: none !important; overflow: hidden; }
+ytmusic-nav-bar, ytmusic-player-bar, ytmusic-miniplayer { opacity: 0 !important; pointer-events: none !important; }
+ytmusic-player-bar, ytmusic-miniplayer { transform: none !important; overflow: hidden; }
 #nav-bar-background.ytmusic-app-layout, #nav-bar-divider.ytmusic-app-layout,
 #player-bar-background.ytmusic-app-layout { display: none !important; }
 
 /* Menús. Los botones que los abren van bajo los de Croon; --croon-menu lo pone el puente. */
-ytmusic-player-bar ytmusic-menu-renderer { position: fixed !important; left: calc(var(--croon-menu) - 18px) !important; bottom: -36px !important; }
+ytmusic-player-bar ytmusic-menu-renderer, ytmusic-miniplayer .ytMusicMiniPlayerMenuButton { position: fixed !important; left: calc(var(--croon-menu) - 18px) !important; bottom: -36px !important; }
 ytmusic-nav-bar ytmusic-settings-button { position: fixed !important; right: 24px !important; top: 0 !important; }
 
 /* Preferir la canción: si solo existe el vídeo, se ve su portada. Nunca durante un anuncio. */
